@@ -1,60 +1,51 @@
-const express = require('express');
+const express = require('express'); // importa o express
 const { getSystemErrorMessage } = require('util');
 const app = express();
-const PORT = 8081;
-const fs = require('fs');
+const PORT = 8081; // porta do servidor
 app.use(express.json());
 
 
-
-
-app.post('/usuarios/novo', (req, res) => {
+// rota para cadastrar alunos e calcular média
+app.post('/alunos', (req, res) => {
     try {
-        const {nome, email, senha } = req.body;
+        const { nome, notas } = req.body; // recebe os dados do corpo da requisição
 
-        if (!fs.existsSync("./usuarios.json")) {
-            fs.writeFileSync("./usuarios.json", "[]");
+        // validações básicas
+        if (notas.length == 0) {
+            return res.status(400).json({ message: "Nenhum valor enviado" });
+        }
+        if (nome == undefined || nome == "" || nome == null) {
+            return res.status(400).json({ message: "Insira o nome do aluno!" });
         }
 
-        const usuarios = fs.readFileSync("./usuarios.json", "utf-8");
+        // soma e cálculo da média
+        let soma = 0;
+        notas.forEach(nota => {
+            soma += nota
+        });
+        let media = soma / notas.length;
 
-        const usuariosJson = JSON.parse(usuarios);
+        // situação do aluno usando operador ternário
+        let situacao = media >= 6 ? "Aprovado" : "Reprovado";
 
-        if (nome.length < 3) {
-            return res.status(400).send("O nome precisa ter no mínimo 3 caracteres ");
+        // monta resposta
+        const resposta = {
+            nome: nome,
+            media: media,
+            situacao: situacao
         }
 
-        if (!email.includes("@")) {
-            return res.status(400).send("O email deve conter @");
-        }
-
-        if (senha.length < 4) {
-            return res.status(400).send("A senha precisa ter no mínimo 4 caracteres");
-
-        }
-
-        const novoUsuario = {
-            nome : nome,
-            email : email,
-            senha : senha
-        }
-
-
-        usuariosJson.push(novoUsuario);
-
-
-        fs.writeFileSync("./usuarios.json", JSON.stringify(usuariosJson, null, 4));
-
-        res.status(201).json({ novoUsuario : usuariosJson }); //retorna o sucesso do login
+        res.status(201).json(resposta); // envia resposta JSON com status 201
 
     } catch (error) {
-
+        // tratamento de erros do servidor
         console.error(`Erro:`, error);
-        res.status(500).json({ errorMessage: error });//status 500 para erros
-
+        res.status(500).json({ errorMessage: error });
     }
 })
+
+
+// inicia o servidor
 app.listen(PORT, () => {
     console.log(`Servidor rodando em localhost:${PORT}`);
-
 })
