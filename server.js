@@ -10,12 +10,12 @@ app.post('/usuarios/novo', (req, res) => {
     try {
         const {nome, email, senha } = req.body; // dados do body
 
-        // Se arquivo não existe, cria vazio
+        // se arquivo não existe, cria vazio
         if (!fs.existsSync("./usuarios.json")) {
             fs.writeFileSync("./usuarios.json", "[]");
         }
 
-        // lgitê e converte para JSON
+        // lê e converte para JSON
         const usuarios = fs.readFileSync("./usuarios.json", "utf-8");
         const usuariosJson = JSON.parse(usuarios);
 
