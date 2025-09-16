@@ -20,9 +20,9 @@ app.post('/usuarios/novo', (req, res) => {
         const usuariosJson = JSON.parse(usuarios);
 
         // validação do nome, email e senha digitados
-        if (nome.length < 3) return res.status(400).send("Nome inválido");
-        if (!email.includes("@")) return res.status(400).send("Email inválido");
-        if (senha.length < 4) return res.status(400).send("Senha inválida");
+        if (nome.length < 3) {return res.status(400).send("Nome inválido");}
+        if (!email.includes("@")) {return res.status(400).send("Email inválido");}
+        if (senha.length < 4) {return res.status(400).send("Senha inválida");}
 
         // cria um novo usuário
         const novoUsuario = { nome, email, senha };
