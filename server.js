@@ -1,60 +1,45 @@
-const express = require('express');
-const { getSystemErrorMessage } = require('util');
+const express = require('express'); // para criar servidor
 const app = express();
 const PORT = 8081;
-const fs = require('fs');
-app.use(express.json());
+const fs = require('fs'); // ler e escrever arquivos
 
+app.use(express.json()); // receber JSON no body
 
-
-
+// rota para cadastrar novo usuário
 app.post('/usuarios/novo', (req, res) => {
     try {
-        const {nome, email, senha } = req.body;
+        const {nome, email, senha } = req.body; // dados do body
 
+        // Se arquivo não existe, cria vazio
         if (!fs.existsSync("./usuarios.json")) {
             fs.writeFileSync("./usuarios.json", "[]");
         }
 
+        // lgitê e converte para JSON
         const usuarios = fs.readFileSync("./usuarios.json", "utf-8");
-
         const usuariosJson = JSON.parse(usuarios);
 
-        if (nome.length < 3) {
-            return res.status(400).send("O nome precisa ter no mínimo 3 caracteres ");
-        }
+        // validação do nome, email e senha digitados
+        if (nome.length < 3) return res.status(400).send("Nome inválido");
+        if (!email.includes("@")) return res.status(400).send("Email inválido");
+        if (senha.length < 4) return res.status(400).send("Senha inválida");
 
-        if (!email.includes("@")) {
-            return res.status(400).send("O email deve conter @");
-        }
+        // cria um novo usuário
+        const novoUsuario = { nome, email, senha };
 
-        if (senha.length < 4) {
-            return res.status(400).send("A senha precisa ter no mínimo 4 caracteres");
-
-        }
-
-        const novoUsuario = {
-            nome : nome,
-            email : email,
-            senha : senha
-        }
-
-
+        // adiciona no array e salva no arquivo
         usuariosJson.push(novoUsuario);
-
-
         fs.writeFileSync("./usuarios.json", JSON.stringify(usuariosJson, null, 4));
 
-        res.status(201).json({ novoUsuario : usuariosJson }); //retorna o sucesso do login
+        // Retorna sucesso
+        res.status(201).json({ novoUsuario });
 
     } catch (error) {
-
-        console.error(`Erro:`, error);
-        res.status(500).json({ errorMessage: error });//status 500 para erros
-
+        res.status(500).json({ errorMessage: error }); // Erro interno
     }
 })
+
+// Inicia servidor
 app.listen(PORT, () => {
     console.log(`Servidor rodando em localhost:${PORT}`);
-
 })
